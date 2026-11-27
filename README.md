@@ -124,6 +124,7 @@ KnowledgeEditor/
 
 | 文档 | 说明 |
 |---|---|
+| **`docs/markdown-format.md`** | **AstraNota Markdown 格式说明（面向写作者）**：基础/GFM 语法、LaTeX 公式、GFM 脚注、`ke-*` 富内容、HTML 保真、保存规范化清单、与其它工具兼容性 |
 | `docs/markdown-extension-spec.md` | Markdown 扩展规范（注释 / 模块 / 附件 / 视频标记） |
 | `docs/document-format.md` | 文档格式手册（ke_version / KE_KINDS / 字段顺序，当前实现为准） |
 | `docs/custom-appearance-api.md` | 自定义 UI 外观包与 Agent 接口、功能边界及升级恢复策略（基于 v1.2.16） |

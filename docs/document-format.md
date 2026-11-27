@@ -2,7 +2,7 @@
 
 状态：以当前实现为准（Phase 3 完成稿）
 适用范围：Articles / Modules 全部 Markdown 文档
-关联文档：`markdown-extension-spec.md`（v1.0 设计稿，本文档为权威现状记录，两者冲突时以本文档为准）
+关联文档：`markdown-format.md`（面向写作者的完整语法说明）、`markdown-extension-spec.md`（v1.0 设计稿，本文档为权威现状记录，两者冲突时以本文档为准）
 
 本文档记录 KE Markdown 方言的**实际实现现状**与维护规则。格式在编辑器、后端、第三方 Markdown 工具间共用，修改前必须评估兼容性。
 

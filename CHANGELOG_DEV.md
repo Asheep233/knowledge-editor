@@ -4,6 +4,27 @@
 > 维护方式：按时间倒序（最新在上）或按版本顺序追加均可，保持每条记录字段完整。
 > 最后更新：2026-10-20（**v1.3.0-pre.1 预发布**：Focus UI 全面对齐，分支 `focus-ui` + tag `v1.3.0-pre.1`，未创建 Release）
 
+## 2026-12-03（★ v1.3.0 正式版发布：Focus UI + 性能第 1 轮 + 季度深度使用验证）
+
+**Tag** `v1.3.0`（GitHub **正式 Release，设为 Latest**；安装包未签名）
+
+**1.3.0 全量内容**：Focus UI 全面重构（浮动侧栏/860px 居中纸面/46px 命令条/⌘K/页面化/设置页/文档信息/历史 sheet/专注模式/启动器）+ 性能第 1 轮四项
+（PDF 量测离屏 / 表格 tokenizer 早拒绝 / 源码 no-op 复用 / PDF 资源就绪守卫，Codex 独立复测 PASS）+ RC 期间稳定性修复
+（PDF 页边距、覆盖安装锁文件、Markdown 往返崩坏 + 旧文档自愈、插入分割线、关窗卡死/未保存提示、启动看门狗、保存状态、右侧滚动条、公式焦点隔离等）。
+
+**季度验证依据**：主理人自 2026-10 起深度使用 pre/RC 约一个季度；rc.6 安装后 15 天日志零 ERROR/零保存失败（仅无害的历史文档 404 GET）；
+rc.2–rc.6 的修复均来自真实使用反馈。
+
+**发版动作**：`bump-version.mjs 1.3.0`（9 处版本源）→ 全量 tsc/vitest/后端 pytest/视觉验收 → Windows 前端 build + PyInstaller 侧车
+（运行时 `/api/health.version` 校验 = `1.3.0`）→ manifest（79 产物）→ Tauri/NSIS 安装包 → 安装/覆盖升级/卸载隔离验证 → tag `v1.3.0`
+→ push 分支 `focus-ui` + tag → **GitHub 正式 Release（Latest = v1.3.0，非 Pre-release）**（不推 master）。
+
+**验证**：tsc 0；前端 vitest **159 文件 / 2113 passed + 1 skipped**；后端 pytest EXIT=0；视觉验收 17 图 **195/195 PASS**；侧车版本 1.3.0；
+安装验证：隔离目录全新安装 / rc.6→1.3.0 覆盖升级 / 卸载 全部 exit 0（全新卸载仅残留 WebView2 缓存目录）；
+真实安装升级 D:\AstraNota 成功（rc.6→1.3.0，注册表 DisplayVersion=1.3.0、快捷方式重建、启动 health 版本 1.3.0、关窗 0 残留；数据未动）；安装包 NotSigned（预期）。
+
+**资产**：安装包 51,521,225 B / sha256 `d5d23822…f685`；侧车 46,615,669 B / `093c0aa2…9372`；manifest 9,930 B / `b69bc3a5…62f0`；versions.json 16,026 B / `42117c66…2064`。
+
 ### 追加修复（2026-10-22）：块级公式 `\tag` 编号叠字（历史遗留 bug）
 
 主理人实测：块级公式 `$$L = \mathbb{R} \tag{1}$$` 的编号 `(1)` **叠在公式本体上**，而不是排在正文列右端。

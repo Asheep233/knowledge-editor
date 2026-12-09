@@ -271,6 +271,9 @@ body {
   color: var(--foreground);
   outline: none;
 }
+/* UI-1（v1.3.x backlog）：元信息行→正文首段间距偏小（用户 2026-12-09 反馈）。
+   待办实现见 docs/backlog-1.3.x.md「UI-1」；实现时把 margin-top 调到 20–24px，
+   并同步检查空文档占位与打印页眉。 */
 .ke-editor-prose > :first-child {
   margin-top: 0;
 }

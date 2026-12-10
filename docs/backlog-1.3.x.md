@@ -6,7 +6,7 @@
 | ID | 类型 | 问题 / 需求 | 优先级 | 目标版本 | 状态 |
 |---|---|---|---|---|---|
 | UI-1 | 视觉微调 | 文档页眉「元信息行」与正文第一行间距过小 | P3 | 1.3.1 | 📝 待做 |
-| UI-2 | 视觉选项 | 图片显示边框：新增「隐藏图片边框」选项 | P3 | 1.3.1 | 📝 待做 |
+| UI-2 | 视觉选项 | 图片显示：拆成「显示图片边框」「显示图片图注」两个开关 | P3 | 1.3.1 | 📝 待做 |
 | MATH-1 | 公式能力 | LaTeX 公式别名扩展（`\arccot` 等）+ 自动补全目录治理 | P2 | 1.3.1（待拍板） | 🔍 调研完成/待确认 |
 
 ---
@@ -58,27 +58,40 @@
    - 图注：`caption || title`（`<p>` 居中，12.5px `text-text-3`）。
 - 两者都是 Tailwind 类写死边框，没有设置项；截图里图片下方显示 `image.png` 即图注（alt 或 title 为文件名）。
 
-**期望**：新增一个选项（默认保持现在的边框外观），开启/关闭「图片边框」。
-建议做成**全局设置**而非单图属性：
-- 位置：设置 → 编辑器（或「外观」）→ 新增「图片显示边框」开关，默认开；
-- 存储：`settings.editor.imageBorder?: boolean`（true=显示边框，缺省 true；关闭时编辑器/预览/PDF 一致无边框）；
-- 实现：根节点/纸面加 `data-ke-image-border="off"`，CSS 同时命中
-  `.ke-image > div` 与 `.ke-attach`（去掉 `border`、`background`、内边距/圆角按需）；
-- PDF/打印：正常导出走 live DOM（同 KaTeX 逻辑），CSS 生效即可；DOM 回退预览需把该属性带进克隆内容；
-- 不改 Markdown / 文档格式 / 保存路径；默认值保证老文档零变化。
+**期望（2026-12-10 主理人拍板：拆成两个开关）**：新增两个全局设置项（默认都开 = 保持现状）：
+1. **显示图片边框**（`settings.editor.imageBorder?: boolean`，缺省 true）
+2. **显示图片图注**（`settings.editor.imageCaption?: boolean`，缺省 true）
+
+- 位置：设置 → 编辑器 →「图片显示」分组，两个开关；
+- 作用范围：**标准 Markdown 图片**与 **`ke-attach` type=image** 两类节点统一生效；
+  文件/视频类附件卡片不受影响（它们不是图片）；
+- 行为矩阵：
+  | 边框 | 图注 | 效果 |
+  |---|---|---|
+  | 开 | 开 | 现状：卡片边框 + 图注 |
+  | 关 | 开 | 无边框/底色/内边距，仅图片 + 灰字图注 |
+  | 开 | 关 | 卡片边框，仅图片（无图注） |
+  | 关 | 关 | 裸图（最接近标准 Markdown 渲染） |
+- 实现：根节点/纸面加 `data-ke-image-border="off"` / `data-ke-image-caption="off"`：
+  - 边框：CSS 命中 `.ke-image > div` 与 `.ke-attach[data-ke-attach-type="image"]`（去掉 border/background/padding/圆角）；
+  - 图注：给 `ImageNodeView` 的 `<figcaption>` 与 `AttachmentNodeView` 图片分支的 `<p>` 加稳定 data 属性（如 `data-ke-image-caption`），CSS 隐藏；
+  - `AttachmentNodeView` 根节点需补 `data-ke-attach-type={type}`（现在只有 `ke-attach` 类，无法用 CSS 区分 image/file/video）；
+  - 灯箱（`ImageLightbox`）内的 caption 同步受「显示图片图注」控制（语义一致）；
+- 设置持久化：前端 `EditorSettings` 加两个可选 bool；Rust `EditorSettings` 同步加 `image_border: Option<bool>` / `image_caption: Option<bool>`（`#[serde(default)]`，缺省 None=按 true 处理），保证旧 settings.json 兼容；
+- PDF/打印：正常导出走 live DOM（同 KaTeX 逻辑），CSS 生效即可；DOM 回退预览需把根属性带进克隆内容；
+- 不改 Markdown / 文档格式 / 保存路径；默认值保证老文档零变化；图注隐藏不影响标题/说明的编辑入口（悬浮工具条仍在）。
 
 **不推荐单图属性方案**：标准 `![alt](src)` 没有属性位；要给单图加「隐藏边框」就得引入
 `ke-image` 扩展注释或 HTML 包裹，属于格式变更，兼容成本高。若以后确需单图控制，
 可只对 `ke-attach` 扩展 `frame?: boolean`（它本来就是 JSON 注释节点），但标准图片仍需全局开关。
 
-**待确认（可选项）**：
-- 关闭边框后是否同时隐藏**图注**（文件名/alt/title）？用户只提了边框，但没了边框后灰字文件名可能仍显眼；
-  可另加「显示图片图注」开关，或只对无边框图片保留图注（更保守）。
-- 节点悬浮工具条（title/caption 编辑）是否在无边框时仍保留（应保留，属编辑能力）。
+**备注**：
+- 两个开关互相独立；悬浮工具条（title/caption 编辑）始终保留，属编辑能力，不随显示开关隐藏；
+- 图注内容来源：标准图片为 `title || alt`，附件图片为 `caption || title`，不变。
 
-**验收**：默认（开）与现状像素一致；关→编辑器无边框、无底色卡片，图片本身不缩放/不改布局；
-导出 PDF / 打印预览一致；设置持久化（Web localStorage / 桌面 settings.json）与 schema 兼容；
-全量 vitest + `verify-ui.cjs`（补一条设置切换断言）通过。
+**验收**：默认（开/开）与现状像素一致；四种组合分别截图验证；两类图片节点都生效；
+导出 PDF / 打印预览与编辑器一致；设置持久化（Web localStorage / 桌面 settings.json）与旧 schema 兼容；
+全量 vitest + `verify-ui.cjs`（补两组开关断言）通过。
 
 ---
 

@@ -26,6 +26,7 @@ export default function ImageNodeView({ node }: NodeViewProps) {
       className="ke-image my-3 flex w-full flex-col items-center"
       style={{ userSelect: 'none' }}
     >
+      {/* UI-2（v1.3.x backlog）：图片边框将做成全局「隐藏图片边框」选项，见 docs/backlog-1.3.x.md */}
       <div className="w-full rounded-control border border-border bg-card p-2">
         <img
           src={src}

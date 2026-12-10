@@ -59,6 +59,7 @@ export default function AttachmentNodeView({ node, updateAttributes, deleteNode 
   const size = useAttachmentSize(src, type)
   const [lightbox, setLightbox] = useState(false)
 
+  // UI-2（v1.3.x backlog）：图片边框将做成全局「隐藏图片边框」选项，见 docs/backlog-1.3.x.md
   return (
     <NodeViewWrapper
       contentEditable={false}
